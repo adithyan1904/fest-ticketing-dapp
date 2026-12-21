@@ -11,5 +11,10 @@ module.exports = {
     hardhat: {
       chainId: 31337,
     },
+    // Polygon Amoy testnet (current Polygon testnet; Mumbai/Goerli are sunset)
+    amoy: {
+      url: process.env.POLYGON_AMOY_URL || "https://amoy.polygonscan.com",
+      accounts: process.env.PRIVATE_KEY ? [process.env.PRIVATE_KEY] : [],
+    },
   },
 };
