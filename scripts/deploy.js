@@ -1,7 +1,10 @@
 const { ethers } = require("hardhat");
+const fs = require("fs");
+const path = require("path");
 
 async function main() {
-  console.log("Deploying TicketNFT to:", process.env.HARDHAT_NETWORK || "hardhat");
+  const network = process.env.HARDHAT_NETWORK || "hardhat";
+  console.log("Deploying TicketNFT to network:", network);
 
   const TicketNFT = await ethers.getContractFactory("TicketNFT");
   const ticketNFT = await TicketNFT.deploy();
@@ -13,17 +16,19 @@ async function main() {
   console.log("TicketNFT deployed to:", address);
   console.log("Deployer account:", deployer.address);
 
-  console.log("\n--- Export ABI and address ---");
-  const fs = require("fs");
-  const path = require("path");
+  if (network !== "hardhat") {
+    console.log("Waiting for a block on this network...");
+    await new Promise((r) => setTimeout(r, 3000));
+  }
 
-  // Read ABI from build artifacts
+  // Export ABI and address to frontend/src/contracts.json
   const artifact = require(`../artifacts/contracts/TicketNFT.sol/TicketNFT.json`);
   const frontendDir = path.join(__dirname, "../frontend/src");
   fs.mkdirSync(frontendDir, { recursive: true });
 
   const contractsJson = {
     address: address,
+    chainId: network === "amoy" ? 80002 : 31337,
     abi: artifact.abi,
   };
 
